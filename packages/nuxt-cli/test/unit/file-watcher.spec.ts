@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rename, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { resolve } from 'pathe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createConfigWatcher, FileChangeTracker, getLocalLayerDirs } from '../../src/dev/config-watcher'
@@ -236,13 +237,13 @@ describe('createConfigWatcher', () => {
       await writeFile(envPath, 'FOO=2\n')
 
       await vi.waitFor(() => {
-        expect(onReload).toHaveBeenCalledWith(configPath)
-        expect(onRestart).toHaveBeenCalledWith(envPath)
+        expect(onReload).toHaveBeenCalledWith(resolve(configPath))
+        expect(onRestart).toHaveBeenCalledWith(resolve(envPath))
       }, { timeout: 2000 })
 
       expect(onReload).toHaveBeenCalledTimes(1)
       expect(onRestart).toHaveBeenCalledTimes(1)
-      expect(shouldEmitSpy).not.toHaveBeenCalledWith(unrelatedPath)
+      expect(shouldEmitSpy).not.toHaveBeenCalledWith(resolve(unrelatedPath))
     }
     finally {
       shouldEmitSpy.mockRestore()
